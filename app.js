@@ -841,7 +841,71 @@
       });
     }
 
-    // 7. Responsive Resize Debounce (recompute shortest columns on breakpoint changes)
+    // 7. Mobile-First Bottom Dock Controls (<= 900px)
+    const mfDensityBtn = document.getElementById("mf-density-btn");
+    const mfDensityLabel = document.getElementById("mf-density-label");
+    const mfFiltersBtn = document.getElementById("mf-filters-btn");
+    const mfDarkroomBtn = document.getElementById("mf-darkroom-btn");
+    const mfDarkroomLabel = document.getElementById("mf-darkroom-label");
+    const mfTopBtn = document.getElementById("mf-top-btn");
+
+    const densityOrder = ["editorial", "exhibition", "index"];
+    const mobileDensityLabels = { editorial: "VISTA 2x", exhibition: "VISTA 1x", index: "VISTA 4x" };
+
+    function syncMobileDockUI() {
+      if (mfDensityLabel) mfDensityLabel.textContent = mobileDensityLabels[state.density] || "VISTA 2x";
+      const isDark = state.theme === "darkroom";
+      if (mfDarkroomBtn) {
+        mfDarkroomBtn.classList.toggle("is-active", isDark);
+        mfDarkroomBtn.setAttribute("aria-pressed", String(isDark));
+      }
+      if (mfDarkroomLabel) mfDarkroomLabel.textContent = isDark ? "PAPER" : "DARK";
+    }
+    syncMobileDockUI();
+
+    if (mfDensityBtn) {
+      mfDensityBtn.addEventListener("click", () => {
+        const nextIdx = (densityOrder.indexOf(state.density) + 1) % densityOrder.length;
+        const nextDensity = densityOrder[nextIdx];
+        const matchingBtn = Array.from(dom.densityBtns).find((b) => b.dataset.density === nextDensity);
+        if (matchingBtn) matchingBtn.click();
+        syncMobileDockUI();
+      });
+    }
+
+    if (mfFiltersBtn) {
+      mfFiltersBtn.addEventListener("click", () => {
+        const fb = document.getElementById("filter-bar");
+        if (!fb) return;
+        if (lenis) {
+          lenis.scrollTo(fb, { offset: -64, duration: 0.9 });
+        } else {
+          fb.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+        fb.classList.add("is-highlighted");
+        setTimeout(() => fb.classList.remove("is-highlighted"), 1100);
+      });
+    }
+
+    if (mfDarkroomBtn) {
+      mfDarkroomBtn.addEventListener("click", () => {
+        const nextTheme = state.theme === "gallery" ? "darkroom" : "gallery";
+        applyTheme(nextTheme);
+        syncMobileDockUI();
+      });
+    }
+
+    if (mfTopBtn) {
+      mfTopBtn.addEventListener("click", () => {
+        if (lenis) {
+          lenis.scrollTo(0, { duration: 1.1 });
+        } else {
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+      });
+    }
+
+    // 8. Responsive Resize Debounce (recompute shortest columns on breakpoint changes)
     let lastColCount = getColumnCountForDensity(state.density);
     let resizeTimer = null;
     window.addEventListener("resize", () => {

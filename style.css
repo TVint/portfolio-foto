@@ -1202,53 +1202,111 @@ html[data-theme="darkroom"] .filter-chip.is-active {
   }
 }
 
-/* Tablet & Smartphone (<= 780px) */
-@media (max-width: 780px) {
+/* ==========================================================================
+   MOBILE-FIRST BOTTOM NAVIGATION DOCK (<= 900px)
+   ========================================================================== */
+.mobile-foto-dock {
+  display: none;
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1200;
+  background: var(--bg-hud);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border-top: 1px solid var(--border-hairline);
+  padding: 6px 8px calc(8px + env(safe-area-inset-bottom, 0px));
+  grid-template-columns: repeat(5, 1fr);
+  gap: 4px;
+  font-family: var(--font-mono);
+  transition: var(--theme-transition);
+}
+
+.mf-dock-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 6px 2px;
+  min-height: 44px;
+  border-radius: 6px;
+  color: var(--text-secondary);
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.mf-dock-btn:active,
+.mf-dock-btn.is-active {
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.mf-dock-icon {
+  font-size: 15px;
+  line-height: 1;
+}
+
+.mf-dock-label {
+  font-size: 8.5px;
+  letter-spacing: 0.08em;
+  font-weight: 600;
+}
+
+@media (max-width: 900px) {
+  .mobile-foto-dock {
+    display: grid;
+  }
+
   .hud-navbar {
-    height: auto;
-    min-height: var(--hud-height);
-    flex-wrap: wrap;
-    padding: calc(8px + env(safe-area-inset-top, 0px)) max(var(--page-pad), env(safe-area-inset-right, 0px)) 8px max(var(--page-pad), env(safe-area-inset-left, 0px));
+    height: calc(48px + env(safe-area-inset-top, 0px));
+    padding: env(safe-area-inset-top, 0px) max(var(--page-pad), env(safe-area-inset-right, 0px)) 0 max(var(--page-pad), env(safe-area-inset-left, 0px));
+    flex-wrap: nowrap;
     gap: 8px;
   }
 
-  .hud-navbar__left {
-    gap: 10px;
+  /* Move heavy top controls into the thumb-zone bottom dock on mobile */
+  .hud-density,
+  .hud-print-btn,
+  #darkroom-toggle {
+    display: none !important;
   }
 
-  .hud-telemetry,
+  .hud-telemetry {
+    display: flex;
+    padding-left: 10px;
+    font-size: 9.5px;
+  }
+
+  #hud-velocity,
+  .hud-telemetry .hud-divider {
+    display: none;
+  }
+
+  .manifesto-main {
+    padding-top: calc(48px + env(safe-area-inset-top, 0px));
+  }
+
+  .manifesto-footer {
+    padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+/* Tablet & Smartphone (<= 780px) */
+@media (max-width: 780px) {
+  .hud-navbar__left {
+    gap: 8px;
+  }
+
   .hud-density__label,
   .lightbox__meta-center {
     display: none;
   }
 
-  .hud-density {
-    order: 3;
-    width: 100%;
-    justify-content: space-between;
-  }
-
-  .hud-density__group {
-    width: 100%;
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-  }
-
-  .density-btn {
-    text-align: center;
-    padding: 7px 6px;
-    font-size: 9.5px;
-    min-height: 34px;
-  }
-
   .darkroom-switch {
     padding: 6px 9px;
     font-size: 9.5px;
-    min-height: 34px;
-  }
-
-  .manifesto-main {
-    padding-top: calc(96px + env(safe-area-inset-top, 0px));
+    min-height: 32px;
   }
 
   /* Swipeable Filter Bar on Mobile */
@@ -1256,6 +1314,12 @@ html[data-theme="darkroom"] .filter-chip.is-active {
     flex-direction: column;
     align-items: stretch;
     gap: 10px;
+    scroll-margin-top: calc(60px + env(safe-area-inset-top, 0px));
+  }
+
+  .filter-bar.is-highlighted {
+    outline: 1.5px solid var(--accent);
+    outline-offset: 6px;
   }
 
   .filter-bar__buttons {
@@ -1274,8 +1338,8 @@ html[data-theme="darkroom"] .filter-chip.is-active {
   .filter-chip {
     flex-shrink: 0;
     scroll-snap-align: start;
-    min-height: 38px;
-    padding: 8px 12px;
+    min-height: 40px;
+    padding: 8px 14px;
   }
 
   .masonry-stage[data-density="index"] {
@@ -1459,6 +1523,7 @@ html[data-theme="darkroom"] .filter-chip.is-active {
 
   /* Hide non-printable UI overlays */
   .hud-navbar,
+  .mobile-foto-dock,
   .film-grain-overlay,
   .filter-bar,
   .lightbox,
