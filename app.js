@@ -25,7 +25,7 @@
 
   // Application State
   const state = {
-    density: "editorial", // 'index' (8x) | 'editorial' (3x) | 'exhibition' (2x)
+    density: window.innerWidth <= 640 ? "exhibition" : "editorial", // Mobile-first: 1-col full-width on phones, 3-col on desktop
     category: "ALL",
     filteredPhotos: [...PHOTOS],
     theme: localStorage.getItem("nv_manifesto_theme") || "gallery",

@@ -1309,12 +1309,48 @@ html[data-theme="darkroom"] .filter-chip.is-active {
     min-height: 32px;
   }
 
-  /* Swipeable Filter Bar on Mobile */
+  /* Swipeable Sticky Filter Bar on Mobile */
   .filter-bar {
+    position: sticky;
+    top: calc(48px + env(safe-area-inset-top, 0px));
+    z-index: 900;
+    background: var(--bg-hud);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    margin: 0 calc(var(--page-pad) * -1);
+    padding: 10px var(--page-pad);
+    border-bottom: 1px solid var(--border-hairline);
     flex-direction: column;
     align-items: stretch;
-    gap: 10px;
+    gap: 8px;
     scroll-margin-top: calc(60px + env(safe-area-inset-top, 0px));
+  }
+
+  .filter-bar__label,
+  .filter-bar__status {
+    display: none;
+  }
+
+  .manifesto-hero {
+    padding: 18px var(--page-pad) 0;
+  }
+
+  .manifesto-hero__title-block {
+    padding: 16px 0;
+  }
+
+  .manifesto-hero__editorial {
+    padding: 14px 0;
+    gap: 12px;
+  }
+
+  .editorial-specs,
+  .manifesto-hero__meta-row {
+    display: none;
+  }
+
+  .gallery-section {
+    padding: 16px var(--page-pad) 48px;
   }
 
   .filter-bar.is-highlighted {
