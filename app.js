@@ -15,8 +15,8 @@
 (function () {
   "use strict";
 
-  const PHOTOS = Array.isArray(window.PHOTOS_MANIFEST) ? window.PHOTOS_MANIFEST : [];
-  const TOTAL_COUNT = PHOTOS.length;
+  let PHOTOS = Array.isArray(window.PHOTOS_MANIFEST) ? window.PHOTOS_MANIFEST : [];
+  let TOTAL_COUNT = PHOTOS.length;
 
   // Register GSAP Plugins
   if (window.gsap && window.ScrollTrigger && window.Flip) {
@@ -87,7 +87,23 @@
   /* ==========================================================================
      1. INITIALIZATION
      ========================================================================== */
-  function init() {
+  async function init() {
+    // Always load fresh folder-synced manifest over HTTP / GitHub Pages (falls back to window.PHOTOS_MANIFEST on file://)
+    if (location.protocol.startsWith("http")) {
+      try {
+        const res = await fetch("./photos-db.json?t=" + Date.now(), { cache: "no-store" });
+        if (res.ok) {
+          const fresh = await res.json();
+          if (Array.isArray(fresh.categories)) window.PHOTOS_CATEGORIES = fresh.categories;
+          if (Array.isArray(fresh.photos)) {
+            PHOTOS = fresh.photos;
+            TOTAL_COUNT = PHOTOS.length;
+            state.filteredPhotos = [...PHOTOS];
+          }
+        }
+      } catch (_) {}
+    }
+
     applyTheme(state.theme);
     populateCategoryCounts();
     initIntersectionObserver();
