@@ -19,6 +19,7 @@ SCRIPT_DIR = Path(__file__).resolve().parent.parent
 FOTO_DIR = SCRIPT_DIR / "FOTO"
 THUMBS_DIR = SCRIPT_DIR / "THUMBS"
 OUTPUT_JS = SCRIPT_DIR / "photos-data.js"
+INDEX_HTML = SCRIPT_DIR / "index.html"
 
 VALID_EXTS = {".jpg", ".jpeg", ".png", ".webp"}
 PREFERRED_CAT_ORDER = ["NATURA", "PARTY", "SOGGETTI", "ANIMALI", "ASTRATTO", "SPORT", "ARCHITETTURA"]
@@ -243,6 +244,17 @@ def build_manifest():
         f"window.PHOTOS_MANIFEST = {json.dumps(entries, ensure_ascii=False, indent=2)};\n"
     )
     OUTPUT_JS.write_text(js_content, encoding="utf-8")
+
+    # Auto-bust photos-data.js cache & update static frame count in index.html
+    if INDEX_HTML.exists():
+        html = INDEX_HTML.read_text(encoding="utf-8")
+        ts = int(time.time())
+        tot = len(entries)
+        pad_tot = f"{tot:03d}"
+        html = re.sub(r'src="photos-data\.js(?:\?v=[^"]*)?"', f'src="photos-data.js?v={ts}"', html)
+        html = re.sub(r'ROLL_01—\d+', f'ROLL_01—{pad_tot}', html)
+        INDEX_HTML.write_text(html, encoding="utf-8")
+
     print(f"[{now_str}] Sincronizzato: {len(entries)} foto in {len(categories)} cartelle | {regen_count} provini aggiornati, {removed_thumbs} rimossi.")
 
 
