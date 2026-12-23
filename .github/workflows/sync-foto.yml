@@ -25,13 +25,13 @@ jobs:
         run: pip install Pillow
 
       - name: Build manifest & thumbnails from FOTO/<CATEGORY>/ folders
-        run: python3 build_manifest.py
+        run: python3 .github/build_manifest.py
 
       - name: Commit updated manifest and thumbnails
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add THUMBS photos-data.js photos-db.json
+          git add THUMBS photos-data.js
           if [ -n "$(git status --porcelain)" ]; then
             git commit -m "Auto-sync manifest & thumbnails from FOTO/ folders [skip ci]"
             git push

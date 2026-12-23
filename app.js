@@ -88,15 +88,17 @@
      1. INITIALIZATION
      ========================================================================== */
   async function init() {
-    // Always load fresh folder-synced manifest over HTTP / GitHub Pages (falls back to window.PHOTOS_MANIFEST on file://)
+    // Over HTTP / GitHub Pages, fetch fresh photos-data.js bypassing browser cache (falls back to <script> on file://)
     if (location.protocol.startsWith("http")) {
       try {
-        const res = await fetch("./photos-db.json?t=" + Date.now(), { cache: "no-store" });
+        const res = await fetch("./photos-data.js?t=" + Date.now(), { cache: "no-store" });
         if (res.ok) {
-          const fresh = await res.json();
-          if (Array.isArray(fresh.categories)) window.PHOTOS_CATEGORIES = fresh.categories;
-          if (Array.isArray(fresh.photos)) {
-            PHOTOS = fresh.photos;
+          const raw = await res.text();
+          const catMatch = raw.match(/window\.PHOTOS_CATEGORIES\s*=\s*(\[[\s\S]*?\])\s*;/);
+          const manMatch = raw.match(/window\.PHOTOS_MANIFEST\s*=\s*(\[[\s\S]*\])\s*;/);
+          if (catMatch) window.PHOTOS_CATEGORIES = JSON.parse(catMatch[1]);
+          if (manMatch) {
+            PHOTOS = JSON.parse(manMatch[1]);
             TOTAL_COUNT = PHOTOS.length;
             state.filteredPhotos = [...PHOTOS];
           }

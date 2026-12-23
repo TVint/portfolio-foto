@@ -3,7 +3,7 @@ cd "$(dirname "$0")"
 echo "=========================================================="
 echo " SINCRONIZZAZIONE CARTELLE FOTO/ & PUBBLICAZIONE GITHUB"
 echo "=========================================================="
-/usr/bin/python3 build_manifest.py
+/usr/bin/python3 .github/build_manifest.py
 
 git add -A
 if [ -n "$(git status --porcelain)" ]; then
