@@ -3,6 +3,7 @@ cd "$(dirname "$0")"
 echo "=========================================================="
 echo " SINCRONIZZAZIONE CARTELLE FOTO/ & PUBBLICAZIONE GITHUB"
 echo "=========================================================="
+git pull --rebase origin main 2>/dev/null || true
 /usr/bin/python3 .github/build_manifest.py
 
 git add -A
