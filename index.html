@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600;1,400&family=Space+Grotesk:wght@400;500;700&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="style.css?v=20261221b" />
+  <link rel="stylesheet" href="style.css?v=20261223" />
 </head>
 <body>
 
@@ -184,6 +184,18 @@
         <div class="filter-bar__label">
           <span>FILTER ARCHIVE //</span>
         </div>
+
+        <!-- MENU CATEGORIE A TENDINA (SOLO MOBILE <= 780px — ZERO OVERFLOW) -->
+        <div class="mobile-category-dropdown" id="mobile-category-dropdown">
+          <label for="mobile-category-select" class="mobile-category-label">CATEGORIA</label>
+          <div class="mobile-select-wrap">
+            <select id="mobile-category-select" class="mobile-category-select" aria-label="Filtra fotografie per categoria">
+              <option value="ALL">ALL FRAMES</option>
+            </select>
+            <span class="mobile-select-caret" aria-hidden="true">▾</span>
+          </div>
+        </div>
+
         <div class="filter-bar__buttons" id="category-filters" role="tablist" aria-label="Filtra fotografie per categoria">
           <button type="button" class="filter-chip is-active" data-category="ALL" role="tab" aria-selected="true">
             <span class="filter-chip__name">ALL</span>
@@ -367,6 +379,6 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/Flip.min.js"></script>
   <script src="https://unpkg.com/lenis@1.1.18/dist/lenis.min.js"></script>
-  <script src="app.js?v=20261221b"></script>
+  <script src="app.js?v=20261223"></script>
 </body>
 </html>

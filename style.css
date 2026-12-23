@@ -527,6 +527,11 @@ html[data-theme="darkroom"] .filter-chip.is-active {
   font-weight: 600;
 }
 
+/* Mobile Category Dropdown (hidden on Desktop) */
+.mobile-category-dropdown {
+  display: none;
+}
+
 /* ==========================================================================
    MASONRY ARCHITECTURE & DENSITY SLIDER (INDEX 8x / EDITORIAL 3x / EXHIBITION 2x)
    Zero Cumulative Layout Shift (CLS) + High-Performance Rendering
@@ -1309,7 +1314,7 @@ html[data-theme="darkroom"] .filter-chip.is-active {
     min-height: 32px;
   }
 
-  /* Swipeable Sticky Filter Bar on Mobile */
+  /* Compact Sticky Dropdown Filter Bar on Mobile (Zero Horizontal Overflow) */
   .filter-bar {
     position: sticky;
     top: calc(48px + env(safe-area-inset-top, 0px));
@@ -1317,18 +1322,82 @@ html[data-theme="darkroom"] .filter-chip.is-active {
     background: var(--bg-hud);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
-    margin: 0 calc(var(--page-pad) * -1);
-    padding: 10px var(--page-pad);
+    width: 100%;
+    max-width: 100%;
+    margin: 0;
+    padding: 10px 0;
     border-bottom: 1px solid var(--border-hairline);
-    flex-direction: column;
-    align-items: stretch;
+    flex-direction: row;
+    align-items: center;
     gap: 8px;
     scroll-margin-top: calc(60px + env(safe-area-inset-top, 0px));
   }
 
   .filter-bar__label,
-  .filter-bar__status {
-    display: none;
+  .filter-bar__status,
+  .filter-bar__buttons {
+    display: none !important;
+  }
+
+  .mobile-category-dropdown {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .mobile-category-label {
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: var(--text-muted);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .mobile-select-wrap {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+  }
+
+  .mobile-category-select {
+    width: 100%;
+    max-width: 100%;
+    min-height: 40px;
+    padding: 8px 34px 8px 12px;
+    border: 1px solid var(--border-strong);
+    border-radius: 0;
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    appearance: none;
+    -webkit-appearance: none;
+    cursor: pointer;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .mobile-category-select:focus {
+    outline: 1.5px solid var(--accent);
+    border-color: var(--accent);
+  }
+
+  .mobile-select-caret {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 12px;
+    color: var(--accent);
+    pointer-events: none;
   }
 
   .manifesto-hero {

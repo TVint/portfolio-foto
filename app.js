@@ -134,16 +134,54 @@
       counts[p.category] = (counts[p.category] || 0) + 1;
     });
 
-    // Dynamically render category filter chips based on window.PHOTOS_CATEGORIES or photo categories
+    // Shared category filter updater (syncs Desktop chips + Mobile dropdown)
+    function applyCategoryFilter(cat) {
+      if (!cat || cat === state.category) return;
+      state.category = cat;
+
+      if (dom.filterBtns) {
+        dom.filterBtns.forEach((b) => {
+          const active = b.dataset.category === cat;
+          b.classList.toggle("is-active", active);
+          b.setAttribute("aria-selected", String(active));
+        });
+      }
+
+      const mobileSelect = document.getElementById("mobile-category-select");
+      if (mobileSelect && mobileSelect.value !== cat) {
+        mobileSelect.value = cat;
+      }
+
+      state.filteredPhotos =
+        cat === "ALL" ? [...PHOTOS] : PHOTOS.filter((p) => p.category === cat);
+
+      if (dom.specActiveCategory) {
+        dom.specActiveCategory.textContent = cat === "ALL" ? "ALL FRAMES" : cat;
+      }
+
+      renderMasonryColumns(true);
+      buildFilmstrip();
+    }
+
+    // Dynamically render category filter chips & mobile dropdown based on window.PHOTOS_CATEGORIES or photo categories
+    const definedCategories = Array.isArray(window.PHOTOS_CATEGORIES) && window.PHOTOS_CATEGORIES.length
+      ? window.PHOTOS_CATEGORIES
+      : ["NATURA", "PARTY", "SOGGETTI", "ANIMALI", "ASTRATTO"];
+    const allUniqueCats = Array.from(new Set([...definedCategories, ...PHOTOS.map(p => p.category).filter(Boolean)]));
+
+    const mobileSelect = document.getElementById("mobile-category-select");
+    if (mobileSelect) {
+      mobileSelect.innerHTML =
+        `<option value="ALL">TUTTE LE CATEGORIE (${TOTAL_COUNT})</option>` +
+        allUniqueCats
+          .map((cat) => `<option value="${cat}">${cat} (${counts[cat] || 0})</option>`)
+          .join("");
+      mobileSelect.value = state.category;
+      mobileSelect.onchange = (e) => applyCategoryFilter(e.target.value);
+    }
+
     const catContainer = document.getElementById("category-filters");
     if (catContainer) {
-      const definedCategories = Array.isArray(window.PHOTOS_CATEGORIES) && window.PHOTOS_CATEGORIES.length
-        ? window.PHOTOS_CATEGORIES
-        : ["NATURA", "PARTY", "SOGGETTI", "ANIMALI", "ASTRATTO"];
-      
-      // Also collect any category used in photos
-      const allUniqueCats = Array.from(new Set([...definedCategories, ...PHOTOS.map(p => p.category).filter(Boolean)]));
-
       catContainer.innerHTML = `
         <button type="button" class="filter-chip ${state.category === 'ALL' ? 'is-active' : ''}" data-category="ALL" role="tab" aria-selected="${state.category === 'ALL'}">
           <span class="filter-chip__name">ALL</span>
@@ -163,27 +201,7 @@
       // Re-bind click events to all filter chips
       dom.filterBtns = catContainer.querySelectorAll(".filter-chip");
       dom.filterBtns.forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const cat = btn.dataset.category;
-          if (!cat || cat === state.category) return;
-
-          state.category = cat;
-          dom.filterBtns.forEach((b) => {
-            const active = b === btn;
-            b.classList.toggle("is-active", active);
-            b.setAttribute("aria-selected", String(active));
-          });
-
-          state.filteredPhotos =
-            cat === "ALL" ? [...PHOTOS] : PHOTOS.filter((p) => p.category === cat);
-
-          if (dom.specActiveCategory) {
-            dom.specActiveCategory.textContent = cat === "ALL" ? "ALL FRAMES" : cat;
-          }
-
-          renderMasonryColumns(true);
-          buildFilmstrip();
-        });
+        btn.addEventListener("click", () => applyCategoryFilter(btn.dataset.category));
       });
     }
 
@@ -876,14 +894,23 @@
     if (mfFiltersBtn) {
       mfFiltersBtn.addEventListener("click", () => {
         const fb = document.getElementById("filter-bar");
+        const mobileSelect = document.getElementById("mobile-category-select");
         if (!fb) return;
         if (lenis) {
-          lenis.scrollTo(fb, { offset: -64, duration: 0.9 });
+          lenis.scrollTo(fb, { offset: -64, duration: 0.7 });
         } else {
           fb.scrollIntoView({ behavior: "smooth", block: "start" });
         }
         fb.classList.add("is-highlighted");
-        setTimeout(() => fb.classList.remove("is-highlighted"), 1100);
+        setTimeout(() => {
+          fb.classList.remove("is-highlighted");
+          if (mobileSelect && window.innerWidth <= 780) {
+            mobileSelect.focus({ preventScroll: true });
+            if (typeof mobileSelect.showPicker === "function") {
+              try { mobileSelect.showPicker(); } catch (_) {}
+            }
+          }
+        }, 450);
       });
     }
 
